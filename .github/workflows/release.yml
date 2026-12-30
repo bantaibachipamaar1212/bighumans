@@ -25,6 +25,33 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Restore release signing key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "No signing secret set: building with debug key (updates will NOT work across builds)."
+            exit 0
+          fi
+          echo "$KS_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KS_PASS"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASS"
+          } >> "$GITHUB_ENV"
+
+      - name: Work out version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "BUILD_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "BUILD_NAME=0.0.0-dev" >> "$GITHUB_ENV"
+          fi
+
       - name: Generate Android project and brand it
         run: bash scripts/prepare_android.sh
 
@@ -35,7 +62,10 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          flutter build apk --release 2>&1 | tee build.log
+          # versionCode = run number (always increases), versionName = tag without "v"
+          flutter build apk --release \
+            --build-name="$BUILD_NAME" \
+            --build-number="$GITHUB_RUN_NUMBER" 2>&1 | tee build.log
 
       - name: Publish build error details
         if: failure()

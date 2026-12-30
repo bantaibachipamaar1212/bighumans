@@ -46,3 +46,46 @@ for name, snippet in [
     if gradle.exists():
         gradle.write_text(gradle.read_text() + snippet)
         print("lintVital disabled in", name)
+
+# 4. Permission needed to open the downloaded APK installer (in-app update)
+manifest = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+text = manifest.read_text()
+if "REQUEST_INSTALL_PACKAGES" not in text:
+    text = re.sub(
+        r"(<manifest[^>]*>)",
+        r'\1\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />',
+        text,
+        count=1,
+    )
+    manifest.write_text(text)
+    print("REQUEST_INSTALL_PACKAGES added")
+
+# 5. Release signing from environment (set by CI from GitHub secrets).
+#    Same key every release -> updates install over the old version.
+#    Without the env vars it falls back to the debug key (local builds still work).
+kts = pathlib.Path("android/app/build.gradle.kts")
+if kts.exists():
+    g = kts.read_text()
+    signing = '''signingConfigs {
+        create("release") {
+            val ks = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {'''
+    if "signingConfigs {" not in g:
+        g = g.replace("buildTypes {", signing, 1)
+    g = g.replace(
+        'signingConfig = signingConfigs.getByName("debug")',
+        'signingConfig = if (System.getenv("ANDROID_KEYSTORE_PATH") != null) '
+        'signingConfigs.getByName("release") else signingConfigs.getByName("debug")',
+    )
+    kts.write_text(g)
+    print("release signing configured")
+else:
+    print("WARNING: build.gradle.kts not found; signing not patched")

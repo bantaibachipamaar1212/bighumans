@@ -32,7 +32,14 @@ jobs:
         run: flutter pub get
 
       - name: Build release APK
-        run: flutter build apk --release
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee build.log
+
+      - name: Publish build error details
+        if: failure()
+        run: python3 scripts/report_errors.py build.log
 
       - name: Rename APK
         run: cp build/app/outputs/flutter-apk/app-release.apk bighuman-release.apk

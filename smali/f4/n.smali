@@ -1,0 +1,12 @@
+###### Class F4.n (F4.n)
+.class public interface abstract LF4/n;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+
+# virtual methods
+.method public abstract a(Ljava/lang/Object;)V
+.end method
+
+.method public abstract u(Ljava/lang/Exception;)V
+.end method

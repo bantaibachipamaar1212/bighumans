@@ -1,0 +1,30 @@
+###### Class B6.f (B6.f)
+.class public final LB6/f;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+
+# static fields
+.field public static final a:LB6/f;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .registers 1
+
+    .line 1
+    new-instance v0, LB6/f;
+
+    .line 2
+    .line 3
+    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    sput-object v0, LB6/f;->a:LB6/f;
+
+    .line 7
+    .line 8
+    return-void
+.end method

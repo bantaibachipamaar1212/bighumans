@@ -1,0 +1,127 @@
+###### Class p175y4.h (y4.h)
+.class public final Ly4/h;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+
+# instance fields
+.field public final a:Z
+
+.field public b:[B
+
+.field public final c:Lz4/r;
+
+.field public d:Ly4/g;
+
+.field public e:Z
+
+.field public f:Z
+
+
+# direct methods
+.method public constructor <init>(Lr4/c;Z)V
+    .registers 7
+
+    .line 1
+    new-instance v0, Lz4/r;
+
+    .line 2
+    .line 3
+    sget-object v1, Lz4/x;->a:Lz4/x;
+
+    .line 4
+    .line 5
+    const/4 v2, 0x0
+
+    .line 6
+    const-string v3, "flutter/restoration"
+
+    .line 7
+    .line 8
+    invoke-direct {v0, p1, v3, v1, v2}, Lz4/r;-><init>(Lz4/f;Ljava/lang/String;Lz4/s;Lf2/n;)V
+
+    .line 9
+    .line 10
+    .line 11
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 12
+    .line 13
+    .line 14
+    const/4 p1, 0x0
+
+    .line 15
+    iput-boolean p1, p0, Ly4/h;->e:Z
+
+    .line 16
+    .line 17
+    iput-boolean p1, p0, Ly4/h;->f:Z
+
+    .line 18
+    .line 19
+    new-instance p1, Lr4/b;
+
+    .line 20
+    .line 21
+    const/16 v1, 0x10
+
+    .line 22
+    .line 23
+    invoke-direct {p1, v1, p0}, Lr4/b;-><init>(ILjava/lang/Object;)V
+
+    .line 24
+    .line 25
+    .line 26
+    iput-object v0, p0, Ly4/h;->c:Lz4/r;
+
+    .line 27
+    .line 28
+    iput-boolean p2, p0, Ly4/h;->a:Z
+
+    .line 29
+    .line 30
+    invoke-virtual {v0, p1}, Lz4/r;->b(Lz4/p;)V
+
+    .line 31
+    .line 32
+    .line 33
+    return-void
+.end method
+
+.method public static a([B)Ljava/util/HashMap;
+    .registers 4
+
+    .line 1
+    new-instance v0, Ljava/util/HashMap;
+
+    .line 2
+    .line 3
+    invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+
+    .line 7
+    .line 8
+    const-string v2, "enabled"
+
+    .line 9
+    .line 10
+    invoke-virtual {v0, v2, v1}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 11
+    .line 12
+    .line 13
+    const-string v1, "data"
+
+    .line 14
+    .line 15
+    invoke-virtual {v0, v1, p0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 16
+    .line 17
+    .line 18
+    return-object v0
+.end method

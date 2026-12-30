@@ -1,0 +1,16 @@
+###### Class R5.O (R5.O)
+.class public final enum LR5/O;
+.super LR5/P;
+.source "SourceFile"
+
+
+# virtual methods
+.method public final a()Z
+    .registers 2
+
+    .line 1
+    const/4 v0, 0x0
+
+    .line 2
+    return v0
+.end method

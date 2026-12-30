@@ -1,0 +1,17 @@
+###### Class com.am.pt.R is created by jadx
+###### Class com.am.pt.R.anim is created by jadx
+###### Class com.am.pt.R.animator is created by jadx
+###### Class com.am.pt.R.attr is created by jadx
+###### Class com.am.pt.R.bool is created by jadx
+###### Class com.am.pt.R.color is created by jadx
+###### Class com.am.pt.R.dimen is created by jadx
+###### Class com.am.pt.R.drawable is created by jadx
+###### Class com.am.pt.R.id is created by jadx
+###### Class com.am.pt.R.integer is created by jadx
+###### Class com.am.pt.R.interpolator is created by jadx
+###### Class com.am.pt.R.layout is created by jadx
+###### Class com.am.pt.R.mipmap is created by jadx
+###### Class com.am.pt.R.raw is created by jadx
+###### Class com.am.pt.R.string is created by jadx
+###### Class com.am.pt.R.style is created by jadx
+###### Class com.am.pt.R.xml is created by jadx

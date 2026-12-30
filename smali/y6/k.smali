@@ -1,0 +1,124 @@
+###### Class Y6.k (Y6.k)
+.class public final LY6/k;
+.super LX4/g;
+.source "SourceFile"
+
+# interfaces
+.implements Ld5/c;
+
+
+# instance fields
+.field public final A:LE6/b;
+
+
+# direct methods
+.method public constructor <init>(LE6/b;LV4/d;)V
+    .registers 3
+
+    .line 1
+    iput-object p1, p0, LY6/k;->A:LE6/b;
+
+    .line 2
+    .line 3
+    const/4 p1, 0x2
+
+    .line 4
+    invoke-direct {p0, p1, p2}, LX4/g;-><init>(ILV4/d;)V
+
+    .line 5
+    .line 6
+    .line 7
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a(LV4/d;Ljava/lang/Object;)LV4/d;
+    .registers 4
+
+    .line 1
+    new-instance p2, LY6/k;
+
+    .line 2
+    .line 3
+    iget-object v0, p0, LY6/k;->A:LE6/b;
+
+    .line 4
+    .line 5
+    invoke-direct {p2, v0, p1}, LY6/k;-><init>(LE6/b;LV4/d;)V
+
+    .line 6
+    .line 7
+    .line 8
+    return-object p2
+.end method
+
+.method public final l(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 3
+
+    .line 1
+    check-cast p1, Lu6/w;
+
+    .line 2
+    .line 3
+    check-cast p2, LV4/d;
+
+    .line 4
+    .line 5
+    invoke-virtual {p0, p2, p1}, LY6/k;->a(LV4/d;Ljava/lang/Object;)LV4/d;
+
+    .line 6
+    .line 7
+    .line 8
+    move-result-object p1
+
+    .line 9
+    check-cast p1, LY6/k;
+
+    .line 10
+    .line 11
+    sget-object p2, LR4/n;->a:LR4/n;
+
+    .line 12
+    .line 13
+    invoke-virtual {p1, p2}, LY6/k;->p(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 14
+    .line 15
+    .line 16
+    return-object p2
+.end method
+
+.method public final p(Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 4
+
+    .line 1
+    invoke-static {p1}, LQ6/l;->z(Ljava/lang/Object;)V
+
+    .line 2
+    .line 3
+    .line 4
+    new-instance p1, LY6/t;
+
+    .line 5
+    .line 6
+    sget-object v0, LR4/n;->a:LR4/n;
+
+    .line 7
+    .line 8
+    invoke-direct {p1, v0}, LY6/t;-><init>(Ljava/lang/Object;)V
+
+    .line 9
+    .line 10
+    .line 11
+    iget-object v1, p0, LY6/k;->A:LE6/b;
+
+    .line 12
+    .line 13
+    invoke-virtual {v1, p1}, LE6/b;->d(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 14
+    .line 15
+    .line 16
+    return-object v0
+.end method

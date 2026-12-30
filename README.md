@@ -9,6 +9,10 @@ The side menu lists every platform by name.
 - Side drawer (menu icon) with the full list of platform names
 - Full-screen WebView per platform, back button returns to the picker
 - Light/dark background matching the system theme (Nunito font)
+- A password-locked "More" tile (last tile in the home grid, and last
+  entry in the side menu) that opens the adult sites: a "Special"
+  category plus the regular "Adult" category. It always asks for the
+  fixed password first; there is no create-password flow.
 
 ## Build locally
 ```bash

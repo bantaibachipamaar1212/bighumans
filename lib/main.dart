@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'updater.dart';
@@ -13,7 +12,10 @@ void main() {
 }
 
 const kBrandName = 'Bighuman';
-const _adultPrefKey = 'adult_section_confirmed';
+
+/// Fixed password for the "More" section. There is no create/set-password
+/// flow: typing [morePassword] (case-insensitive) is all that opens it.
+const morePassword = 'water';
 
 class BighumanApp extends StatelessWidget {
   const BighumanApp({super.key});
@@ -51,12 +53,17 @@ class Platform {
   final Color color;
   final bool adult;
 
+  /// Adult entries flagged special are shown in their own section
+  /// inside the (password-locked) "More" screen.
+  final bool special;
+
   const Platform({
     required this.name,
     required this.url,
     required this.category,
     required this.color,
     this.adult = false,
+    this.special = false,
   });
 
   factory Platform.fromJson(Map<String, dynamic> json) {
@@ -67,6 +74,7 @@ class Platform {
       category: json['category'] as String? ?? '',
       color: Color(int.parse('FF$hex', radix: 16)),
       adult: json['adult'] as bool? ?? false,
+      special: json['special'] as bool? ?? false,
     );
   }
 }
@@ -79,40 +87,71 @@ Future<List<Platform>> loadPlatforms() async {
       .toList();
 }
 
-/// Shows the 18+ confirmation once. After "Yes" it is remembered on the device.
-Future<bool> confirmAdultAccess(BuildContext context) async {
-  final prefs = await SharedPreferences.getInstance();
-  if (prefs.getBool(_adultPrefKey) == true) return true;
-  if (!context.mounted) return false;
+/// Asks for the fixed "More" password. Nothing opens without it.
+///
+/// There is no create-a-password flow and the unlock is not remembered:
+/// every tap on "More" asks again, and only [morePassword] opens it.
+Future<bool> askMorePassword(BuildContext context) async {
+  final controller = TextEditingController();
+  var error = '';
 
   final ok = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('18+ content'),
-      content: const Text(
-        'The Adult section contains sites meant only for adults. '
-        'Are you 18 years of age or older?',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('No, go back'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Yes, I am 18+'),
-        ),
-      ],
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setDialogState) {
+        void submit() {
+          if (controller.text.trim().toLowerCase() == morePassword) {
+            Navigator.of(ctx).pop(true);
+          } else {
+            setDialogState(() {
+              error = 'Galat password. Dobara try karo.';
+              controller.clear();
+            });
+          }
+        }
+
+        return AlertDialog(
+          title: const Text('More'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Andar jaane ke liye password daalo.'),
+              const SizedBox(height: 14),
+              TextField(
+                controller: controller,
+                obscureText: true,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  errorText: error.isEmpty ? null : error,
+                  border: const OutlineInputBorder(),
+                ),
+                onSubmitted: (_) => submit(),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: submit,
+              child: const Text('Kholo'),
+            ),
+          ],
+        );
+      },
     ),
   );
-  if (ok == true) {
-    await prefs.setBool(_adultPrefKey, true);
-    return true;
-  }
-  return false;
+  controller.dispose();
+  return ok == true;
 }
 
-/// Home: main platform grid, a separate 18+ section, and a side drawer.
+/// Home: main platform grid (with a "More" card as the last tile) and a
+/// side drawer whose last entry is also "More".
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -153,11 +192,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _openAdultSection() async {
-    final ok = await confirmAdultAccess(context);
+  /// "More" never opens directly: it always asks for the password first.
+  Future<void> _openMore() async {
+    final ok = await askMorePassword(context);
     if (ok && mounted) {
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const AdultSectionScreen()),
+        MaterialPageRoute(builder: (_) => const MoreScreen()),
       );
     }
   }
@@ -234,14 +274,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           },
                         ),
                         ListTile(
-                          leading: const Icon(Icons.no_adult_content),
+                          leading: const Icon(Icons.more_horiz),
                           title: const Text(
-                            'Adult (18+)',
+                            'More',
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           onTap: () {
                             Navigator.of(context).pop();
-                            _openAdultSection();
+                            _openMore();
                           },
                         ),
                       ],
@@ -302,33 +342,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           crossAxisSpacing: 14,
                           childAspectRatio: 1.25,
                         ),
-                        itemCount: main.length,
-                        itemBuilder: (context, i) => _PlatformCard(
-                          platform: main[i],
-                          onTap: () => _open(main[i]),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white.withValues(alpha: 0.22),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          onPressed: _openAdultSection,
-                          icon: const Icon(Icons.no_adult_content),
-                          label: const Text(
-                            'Adult (18+)',
-                            style: TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                        ),
+                        // Last tile is the "More" card, styled like the
+                        // other platform tiles. No bottom bar anymore.
+                        itemCount: main.length + 1,
+                        itemBuilder: (context, i) {
+                          if (i == main.length) {
+                            return _MoreCard(onTap: _openMore);
+                          }
+                          return _PlatformCard(
+                            platform: main[i],
+                            onTap: () => _open(main[i]),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -342,45 +367,92 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 }
 
-/// Separate 18+ screen. Reached only after the age confirmation.
-class AdultSectionScreen extends StatelessWidget {
-  const AdultSectionScreen({super.key});
+/// The password-locked "More" screen, reached only after [askMorePassword].
+/// Adult sites are split into a "Special" category and the regular "Adult"
+/// category (see the `special` flag in assets/platforms.json).
+class MoreScreen extends StatelessWidget {
+  const MoreScreen({super.key});
+
+  Widget _grid(List<Platform> items) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 170,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: 1.25,
+      ),
+      itemCount: items.length,
+      itemBuilder: (context, i) => _PlatformCard(
+        platform: items[i],
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => PlatformScreen(platform: items[i]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 18, 4, 12),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+          shadows: [Shadow(blurRadius: 10, color: Colors.black38)],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark
+        ? 'assets/images/background-dark.webp'
+        : 'assets/images/background-light.webp';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Adult (18+)',
+          'More',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: FutureBuilder<List<Platform>>(
-        future: loadPlatforms(),
-        builder: (context, snap) {
-          if (!snap.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final adult = snap.data!.where((p) => p.adult).toList();
-          return GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 170,
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 14,
-              childAspectRatio: 1.25,
-            ),
-            itemCount: adult.length,
-            itemBuilder: (context, i) => _PlatformCard(
-              platform: adult[i],
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => PlatformScreen(platform: adult[i]),
-                ),
-              ),
-            ),
-          );
-        },
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(bg, fit: BoxFit.cover),
+          FutureBuilder<List<Platform>>(
+            future: loadPlatforms(),
+            builder: (context, snap) {
+              if (!snap.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final adult = snap.data!.where((p) => p.adult).toList();
+              final special = adult.where((p) => p.special).toList();
+              final regular = adult.where((p) => !p.special).toList();
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                children: [
+                  if (special.isNotEmpty) ...[
+                    _header('Special'),
+                    _grid(special),
+                  ],
+                  if (regular.isNotEmpty) ...[
+                    _header('Adult'),
+                    _grid(regular),
+                  ],
+                ],
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -403,6 +475,68 @@ class _Dot extends StatelessWidget {
           color: Colors.white,
           fontWeight: FontWeight.w800,
           fontSize: 12,
+        ),
+      ),
+    );
+  }
+}
+
+/// Home-grid tile for the locked "More" section. Looks like the other
+/// platform tiles, but the label is "More" and tapping it asks for the
+/// password instead of opening a site directly.
+class _MoreCard extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _MoreCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.16),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white24),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const CircleAvatar(
+                radius: 26,
+                backgroundColor: Color(0xFF37474F),
+                child: Icon(Icons.more_horiz, color: Colors.white, size: 28),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'More',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
+              const SizedBox(height: 2),
+              const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.lock, size: 12, color: Colors.white70),
+                  SizedBox(width: 4),
+                  Text(
+                    'Locked',
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

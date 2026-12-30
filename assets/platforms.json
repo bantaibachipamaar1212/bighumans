@@ -179,13 +179,191 @@
     "url": "https://www.porntotal.com",
     "category": "Adult",
     "color": "#B00020",
-    "adult": true
+    "adult": true,
+    "special": false
   },
   {
     "name": "Eporner",
     "url": "https://www.eporner.com",
     "category": "Adult",
     "color": "#7B1FA2",
-    "adult": true
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "PornHub",
+    "url": "https://www.pornhub.com",
+    "category": "Adult",
+    "color": "#E87722",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "XVideos",
+    "url": "https://www.xvideos.com",
+    "category": "Adult",
+    "color": "#B71C1C",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "xHamster",
+    "url": "https://xhamster.com",
+    "category": "Adult",
+    "color": "#6A1B9A",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "XNXX",
+    "url": "https://www.xnxx.com",
+    "category": "Adult",
+    "color": "#1565C0",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "YouPorn",
+    "url": "https://www.youporn.com",
+    "category": "Adult",
+    "color": "#2E7D32",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "PornKai",
+    "url": "https://pornkai.com",
+    "category": "Adult",
+    "color": "#00838F",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "RedTube",
+    "url": "https://www.redtube.com",
+    "category": "Adult",
+    "color": "#AD1457",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "Tube8",
+    "url": "https://www.tube8.com",
+    "category": "Adult",
+    "color": "#4527A0",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "HQPorner",
+    "url": "https://hqporner.com",
+    "category": "Adult",
+    "color": "#00695C",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "SpankBang",
+    "url": "https://spankbang.com",
+    "category": "Adult",
+    "color": "#283593",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "Motherless",
+    "url": "https://motherless.com",
+    "category": "Adult",
+    "color": "#4E342E",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "3Movs",
+    "url": "https://www.3movs.com",
+    "category": "Adult",
+    "color": "#0277BD",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "PornTrex",
+    "url": "https://www.porntrex.com",
+    "category": "Adult",
+    "color": "#558B2F",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "FikFap",
+    "url": "https://fikfap.com",
+    "category": "Adult",
+    "color": "#F4511E",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "FYPTT",
+    "url": "https://fyptt.to",
+    "category": "Adult",
+    "color": "#37474F",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "TikPorn",
+    "url": "https://tik.porn",
+    "category": "Adult",
+    "color": "#212121",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "XXXTik",
+    "url": "https://xxxtik.com",
+    "category": "Adult",
+    "color": "#880E4F",
+    "adult": true,
+    "special": false
+  },
+  {
+    "name": "ViralSex",
+    "url": "https://viralsex.cc",
+    "category": "Special",
+    "color": "#AD1457",
+    "adult": true,
+    "special": true
+  },
+  {
+    "name": "Indian Sex Stories",
+    "url": "https://indiansexstories3.com",
+    "category": "Special",
+    "color": "#E65100",
+    "adult": true,
+    "special": true
+  },
+  {
+    "name": "DesiTales",
+    "url": "https://desitales2.com",
+    "category": "Special",
+    "color": "#00695C",
+    "adult": true,
+    "special": true
+  },
+  {
+    "name": "XXX Indian Stories",
+    "url": "https://xxxindianstories.com",
+    "category": "Special",
+    "color": "#6A1B9A",
+    "adult": true,
+    "special": true
+  },
+  {
+    "name": "SexVideos",
+    "url": "https://sexvideos.singles",
+    "category": "Special",
+    "color": "#1565C0",
+    "adult": true,
+    "special": true
   }
 ]

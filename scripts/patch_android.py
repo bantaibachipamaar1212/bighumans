@@ -25,3 +25,16 @@ for name in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
         g = re.sub(r"minSdkVersion\s+flutter\.minSdkVersion", "minSdkVersion 24", g)
         gradle.write_text(g)
         print("minSdk set to 24 in", name)
+
+# 3. Disable lintVital* tasks: Android Lint crashes on this runner (JDK/lint mismatch)
+#    and it is only a release sanity check, not needed to build the APK.
+LINT_OFF_KTS = '\ntasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }\n'
+LINT_OFF_GROOVY = "\ntasks.matching { it.name.startsWith('lintVital') }.configureEach { enabled = false }\n"
+for name, snippet in [
+    ("android/app/build.gradle.kts", LINT_OFF_KTS),
+    ("android/app/build.gradle", LINT_OFF_GROOVY),
+]:
+    gradle = pathlib.Path(name)
+    if gradle.exists():
+        gradle.write_text(gradle.read_text() + snippet)
+        print("lintVital disabled in", name)

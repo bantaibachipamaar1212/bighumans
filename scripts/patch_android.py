@@ -28,8 +28,16 @@ for name in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
 
 # 3. Disable lintVital* tasks: Android Lint crashes on this runner (JDK/lint mismatch)
 #    and it is only a release sanity check, not needed to build the APK.
-LINT_OFF_KTS = '\ntasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }\n'
-LINT_OFF_GROOVY = "\ntasks.matching { it.name.startsWith('lintVital') }.configureEach { enabled = false }\n"
+LINT_OFF_KTS = (
+    '\n// Bighuman CI: Android Lint crashes on this runner; disable all lint tasks.\n'
+    'tasks.configureEach { if (name.lowercase().startsWith("lint")) enabled = false }\n'
+    'android { lint { checkReleaseBuilds = false; abortOnError = false } }\n'
+)
+LINT_OFF_GROOVY = (
+    "\n// Bighuman CI: Android Lint crashes on this runner; disable all lint tasks.\n"
+    "tasks.configureEach { if (name.toLowerCase().startsWith('lint')) enabled = false }\n"
+    "android { lint { checkReleaseBuilds = false; abortOnError = false } }\n"
+)
 for name, snippet in [
     ("android/app/build.gradle.kts", LINT_OFF_KTS),
     ("android/app/build.gradle", LINT_OFF_GROOVY),

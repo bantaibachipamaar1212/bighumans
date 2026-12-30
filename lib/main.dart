@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 void main() {
@@ -10,6 +11,7 @@ void main() {
 }
 
 const kBrandName = 'Bighuman';
+const _adultPrefKey = 'adult_section_confirmed';
 
 class BighumanApp extends StatelessWidget {
   const BighumanApp({super.key});
@@ -45,12 +47,14 @@ class Platform {
   final String url;
   final String category;
   final Color color;
+  final bool adult;
 
   const Platform({
     required this.name,
     required this.url,
     required this.category,
     required this.color,
+    this.adult = false,
   });
 
   factory Platform.fromJson(Map<String, dynamic> json) {
@@ -60,6 +64,7 @@ class Platform {
       url: json['url'] as String,
       category: json['category'] as String? ?? '',
       color: Color(int.parse('FF$hex', radix: 16)),
+      adult: json['adult'] as bool? ?? false,
     );
   }
 }
@@ -72,7 +77,40 @@ Future<List<Platform>> loadPlatforms() async {
       .toList();
 }
 
-/// Home: platform grid + side drawer with the full list of names.
+/// Shows the 18+ confirmation once. After "Yes" it is remembered on the device.
+Future<bool> confirmAdultAccess(BuildContext context) async {
+  final prefs = await SharedPreferences.getInstance();
+  if (prefs.getBool(_adultPrefKey) == true) return true;
+  if (!context.mounted) return false;
+
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('18+ content'),
+      content: const Text(
+        'The Adult section contains sites meant only for adults. '
+        'Are you 18 years of age or older?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: const Text('No, go back'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: const Text('Yes, I am 18+'),
+        ),
+      ],
+    ),
+  );
+  if (ok == true) {
+    await prefs.setBool(_adultPrefKey, true);
+    return true;
+  }
+  return false;
+}
+
+/// Home: main platform grid, a separate 18+ section, and a side drawer.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -87,6 +125,21 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => PlatformScreen(platform: p)),
     );
+  }
+
+  /// Adult platform tap: age gate first, then open.
+  Future<void> _openAdult(Platform p) async {
+    final ok = await confirmAdultAccess(context);
+    if (ok && mounted) _open(p);
+  }
+
+  Future<void> _openAdultSection() async {
+    final ok = await confirmAdultAccess(context);
+    if (ok && mounted) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const AdultSectionScreen()),
+      );
+    }
   }
 
   @override
@@ -115,7 +168,8 @@ class _HomeScreenState extends State<HomeScreen> {
       drawer: FutureBuilder<List<Platform>>(
         future: _platforms,
         builder: (context, snap) {
-          final items = snap.data ?? const <Platform>[];
+          final all = snap.data ?? const <Platform>[];
+          final main = all.where((p) => !p.adult).toList();
           return Drawer(
             child: SafeArea(
               child: Column(
@@ -133,33 +187,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const Divider(),
                   Expanded(
-                    child: ListView.builder(
-                      itemCount: items.length,
-                      itemBuilder: (context, i) {
-                        final p = items[i];
-                        return ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: p.color,
-                            radius: 14,
-                            child: Text(
-                              p.name[0],
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 12,
-                              ),
+                    child: ListView(
+                      children: [
+                        for (final p in main)
+                          ListTile(
+                            leading: _Dot(color: p.color, letter: p.name[0]),
+                            title: Text(
+                              p.name,
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              _open(p);
+                            },
                           ),
-                          title: Text(
-                            p.name,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                        const Divider(),
+                        ListTile(
+                          leading: const Icon(Icons.no_adult_content),
+                          title: const Text(
+                            'Adult (18+)',
+                            style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           onTap: () {
-                            Navigator.of(context).pop(); // close drawer
-                            _open(p);
+                            Navigator.of(context).pop();
+                            _openAdultSection();
                           },
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -182,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (!snap.hasData) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                final items = snap.data!;
+                final main = snap.data!.where((p) => !p.adult).toList();
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -209,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     Expanded(
                       child: GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                         gridDelegate:
                             const SliverGridDelegateWithMaxCrossAxisExtent(
                           maxCrossAxisExtent: 170,
@@ -217,10 +271,32 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisSpacing: 14,
                           childAspectRatio: 1.25,
                         ),
-                        itemCount: items.length,
+                        itemCount: main.length,
                         itemBuilder: (context, i) => _PlatformCard(
-                          platform: items[i],
-                          onTap: () => _open(items[i]),
+                          platform: main[i],
+                          onTap: () => _open(main[i]),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.white.withValues(alpha: 0.22),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          onPressed: _openAdultSection,
+                          icon: const Icon(Icons.no_adult_content),
+                          label: const Text(
+                            'Adult (18+)',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
                         ),
                       ),
                     ),
@@ -230,6 +306,73 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Separate 18+ screen. Reached only after the age confirmation.
+class AdultSectionScreen extends StatelessWidget {
+  const AdultSectionScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Adult (18+)',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      body: FutureBuilder<List<Platform>>(
+        future: loadPlatforms(),
+        builder: (context, snap) {
+          if (!snap.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final adult = snap.data!.where((p) => p.adult).toList();
+          return GridView.builder(
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 170,
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 14,
+              childAspectRatio: 1.25,
+            ),
+            itemCount: adult.length,
+            itemBuilder: (context, i) => _PlatformCard(
+              platform: adult[i],
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PlatformScreen(platform: adult[i]),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  final Color color;
+  final String letter;
+
+  const _Dot({required this.color, required this.letter});
+
+  @override
+  Widget build(BuildContext context) {
+    return CircleAvatar(
+      backgroundColor: color,
+      radius: 14,
+      child: Text(
+        letter,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+          fontSize: 12,
+        ),
       ),
     );
   }
@@ -324,7 +467,7 @@ class _PlatformScreenState extends State<PlatformScreen> {
       ..loadRequest(Uri.parse(widget.platform.url));
   }
 
-  /// System back: go back inside the site first, otherwise return to home.
+  /// System back: go back inside the site first, otherwise return to the list.
   Future<void> _handleBack() async {
     if (await _controller.canGoBack()) {
       await _controller.goBack();

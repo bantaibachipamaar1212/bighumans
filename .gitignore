@@ -19,3 +19,7 @@ android/
 
 # OS
 .DS_Store
+
+# Signing key (never commit)
+keys/
+*.jks

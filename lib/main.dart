@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'updater.dart';
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const BighumanApp());
@@ -118,19 +120,37 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final Future<List<Platform>> _platforms = loadPlatforms();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Check for a newer release once the first frame is up.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) checkForUpdate(context);
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Every time the app comes back to the foreground, check again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      checkForUpdate(context);
+    }
+  }
 
   void _open(Platform p) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => PlatformScreen(platform: p)),
     );
-  }
-
-  /// Adult platform tap: age gate first, then open.
-  Future<void> _openAdult(Platform p) async {
-    final ok = await confirmAdultAccess(context);
-    if (ok && mounted) _open(p);
   }
 
   Future<void> _openAdultSection() async {
@@ -202,6 +222,17 @@ class _HomeScreenState extends State<HomeScreen> {
                             },
                           ),
                         const Divider(),
+                        ListTile(
+                          leading: const Icon(Icons.system_update),
+                          title: const Text(
+                            'Check for update',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            checkForUpdate(context, manual: true);
+                          },
+                        ),
                         ListTile(
                           leading: const Icon(Icons.no_adult_content),
                           title: const Text(
